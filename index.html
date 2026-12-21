@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7f2">
+    <meta name="description" content="Explore countries through flags, map outlines, national birds and animals in a quick world geography game.">
+    <title>Geography Nerd | World Geography Quiz</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script defer src="countries.js"></script>
+    <script defer src="country-assets.js"></script>
+    <script defer src="quiz-data.js"></script>
+    <script defer src="bird-images.js"></script>
+    <script defer src="animal-images.js"></script>
+    <script defer src="game.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Geography Nerd home">
+        <span class="brand-mark" aria-hidden="true">GN</span>
+        <span>Geography Nerd</span>
+      </a>
+      <span class="topbar-note"><span class="status-dot"></span> A little geography goes a long way</span>
+    </header>
+
+    <main class="page-shell">
+      <section class="intro">
+        <div class="eyebrow"><span class="eyebrow-line"></span> YOUR WORLD, YOUR WAY</div>
+        <h1>Play your way<br>around the <span>world.</span></h1>
+        <p class="intro-copy">Name countries, recognize flags and outlines, or explore the birds and animals that make each country unique. Pick a mode and see how much you know.</p>
+        <div class="intro-meta">
+          <span><span class="meta-icon">◎</span> 5 ways to play</span>
+          <span><span class="meta-icon">◷</span> Optional 10-minute timer</span>
+          <span><span class="meta-icon">↗</span> Learn as you go</span>
+        </div>
+      </section>
+
+      <section class="quiz-card" aria-label="World geography quiz">
+        <div class="card-top">
+          <div class="card-title-wrap">
+            <span class="card-globe" aria-hidden="true">◎</span>
+            <div>
+              <h2>World geography quiz</h2>
+              <p id="card-subtitle">Ready when you are</p>
+            </div>
+          </div>
+          <button class="text-button" id="reset-button" type="button" hidden>Start over <span aria-hidden="true">↻</span></button>
+        </div>
+
+        <div class="setup-panel" id="setup-panel">
+          <h3>Choose your challenge</h3>
+          <div class="mode-grid" role="group" aria-label="Quiz mode">
+            <button class="mode-option selected" type="button" data-mode="countries" aria-pressed="true">
+              <span class="mode-icon" aria-hidden="true">⌨</span><span class="mode-name">Name countries</span><span class="mode-detail">Type all you can</span>
+            </button>
+            <button class="mode-option" type="button" data-mode="flags" aria-pressed="false">
+              <span class="mode-icon flag-icon" aria-hidden="true">⚑</span><span class="mode-name">Flags</span><span class="mode-detail">Match flag to country</span>
+            </button>
+            <button class="mode-option" type="button" data-mode="birds" aria-pressed="false">
+              <span class="mode-icon" aria-hidden="true">🐦</span><span class="mode-name">National birds</span><span class="mode-detail">Bird to country</span>
+            </button>
+            <button class="mode-option" type="button" data-mode="maps" aria-pressed="false">
+              <span class="mode-icon" aria-hidden="true">⌁</span><span class="mode-name">Map outlines</span><span class="mode-detail">Shape to country</span>
+            </button>
+            <button class="mode-option" type="button" data-mode="animals" aria-pressed="false">
+              <span class="mode-icon" aria-hidden="true">🐾</span><span class="mode-name">National animals</span><span class="mode-detail">Animal to country</span>
+            </button>
+          </div>
+          <div class="answer-style" id="answer-style">
+            <span class="answer-style-label">HOW TO ANSWER</span>
+            <div class="style-options" role="group" aria-label="Answer style">
+              <button class="style-option selected" type="button" data-style="choice" aria-pressed="true">Multiple choice</button>
+              <button class="style-option" type="button" data-style="type" aria-pressed="false">Type the country</button>
+            </div>
+          </div>
+          <div class="timer-setting">
+            <label class="timer-control" for="timer-enabled">
+              <input id="timer-enabled" type="checkbox" checked>
+              <span class="timer-switch" aria-hidden="true"></span>
+              <span class="timer-copy"><strong>10-minute timer</strong><small>Turn off for unlimited time</small></span>
+            </label>
+          </div>
+          <p class="setup-hint" id="setup-hint">The clock starts when you do. You can change modes between rounds.</p>
+          <button class="primary-button" id="start-button" type="button">Start the quiz <span aria-hidden="true">→</span></button>
+          <span class="setup-footnote">Bird mode uses national birds where clearly defined and common local birds otherwise. Animal mode covers every country; representative wildlife is labeled when no national animal is established.</span>
+        </div>
+
+        <div class="game-panel" id="game-panel" hidden>
+          <div class="game-stats">
+            <div class="stat-block">
+              <span class="stat-label" id="score-label">CORRECT GUESSES</span>
+              <strong><span id="score">0</span><span class="stat-total"> / <span id="score-total">196</span></span></strong>
+            </div>
+            <div class="stat-block">
+              <span class="stat-label">INCORRECT GUESSES</span>
+              <strong id="incorrect-score">0</strong>
+            </div>
+            <div class="timer-block" id="timer-block">
+              <span class="stat-label" id="timer-label">TIME LEFT</span>
+              <strong id="timer">10:00</strong>
+            </div>
+          </div>
+          <div class="progress-track" role="progressbar" aria-label="Countries named" aria-valuemin="0" aria-valuemax="196" aria-valuenow="0" id="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <div class="game-actions">
+            <button class="text-button end-round-button" id="end-round-button" type="button" hidden>End round and save score</button>
+          </div>
+          <div class="question-panel" id="question-panel" hidden>
+            <span class="question-kicker" id="question-kicker"></span>
+            <div class="question-prompt" id="question-prompt"></div>
+            <p class="photo-credit" id="photo-credit" hidden></p>
+            <p class="question-text" id="question-text"></p>
+            <div class="choice-list" id="choice-list" hidden></div>
+            <button class="next-button" id="next-button" type="button" hidden>Next question <span aria-hidden="true">→</span></button>
+          </div>
+          <form class="guess-form" id="guess-form">
+            <label class="sr-only" for="guess-input">Enter a country</label>
+            <span class="input-globe" aria-hidden="true">◎</span>
+            <input id="guess-input" type="text" placeholder="Type a country..." autocomplete="off" autocapitalize="words" spellcheck="false">
+            <button type="submit" class="submit-button" aria-label="Submit country">Enter <span aria-hidden="true">↵</span></button>
+          </form>
+          <div class="feedback" id="feedback" aria-live="polite">Start typing to name your first country.</div>
+          <section class="named-map" id="named-map" aria-labelledby="named-map-title" hidden>
+            <div class="named-map-header">
+              <div>
+                <h3 id="named-map-title">Countries named</h3>
+                <p>Green countries have been identified.</p>
+              </div>
+              <span class="named-map-count" id="named-map-count">0 / 196</span>
+            </div>
+            <div class="world-map-wrap">
+              <svg id="named-world-map" viewBox="0 0 420 240" role="img" aria-label="World map showing countries identified so far">
+                <title>Countries identified so far</title>
+              </svg>
+            </div>
+          </section>
+          <div class="answers-heading">
+            <h3 id="answers-title">Your countries <span id="answer-count">(0)</span></h3>
+            <span class="answer-hint" id="answer-hint">Keep going — you’ve got this</span>
+          </div>
+          <div class="answer-list" id="answer-list" aria-live="polite"></div>
+        </div>
+
+        <div class="result-panel" id="result-panel" hidden>
+          <div class="result-icon" aria-hidden="true">✦</div>
+          <p class="result-kicker" id="result-kicker">TIME'S UP</p>
+          <h3>You got <span id="final-score">0</span> right.</h3>
+          <div class="result-stats" aria-label="Guess totals">
+            <div class="result-stat">
+              <span>Correct guesses</span>
+              <strong id="final-correct">0</strong>
+            </div>
+            <div class="result-stat">
+              <span>Incorrect guesses</span>
+              <strong id="final-incorrect">0</strong>
+            </div>
+            <div class="result-stat">
+              <span>Time played</span>
+              <strong id="final-elapsed">0:00</strong>
+            </div>
+          </div>
+          <p class="result-copy" id="result-copy"></p>
+          <div class="missed-section">
+            <h4 id="missed-title">Correct answers for missed questions <span id="missed-count"></span></h4>
+            <div class="missed-list" id="missed-list"></div>
+          </div>
+          <form class="score-entry" id="score-entry">
+            <label for="score-name">Add your score to the shared leaderboard</label>
+            <div class="score-entry-controls">
+              <input id="score-name" name="name" type="text" maxlength="24" autocomplete="nickname" placeholder="Your name" required>
+              <button class="primary-button" id="score-submit" type="submit">Save score</button>
+            </div>
+            <p class="score-entry-note">Your display name and score will be visible to anyone using this network scoreboard.</p>
+            <p class="score-status" id="score-status" role="status" aria-live="polite"></p>
+          </form>
+          <section class="leaderboard" id="leaderboard" aria-labelledby="leaderboard-title">
+            <h4 id="leaderboard-title">Leaderboard</h4>
+            <p class="leaderboard-status" id="leaderboard-status" role="status" aria-live="polite">Loading scores...</p>
+            <ol class="leaderboard-list" id="leaderboard-list"></ol>
+          </section>
+          <button class="primary-button play-again-button" id="play-again-button" type="button">Play again <span aria-hidden="true">↻</span></button>
+        </div>
+      </section>
+      <footer class="page-footer"><span>Made for curious minds.</span><span>Map data: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noreferrer">Natural Earth</a> · Clues: <a href="https://en.wikipedia.org/wiki/List_of_national_birds" target="_blank" rel="noreferrer">birds</a> / <a href="https://en.wikipedia.org/wiki/List_of_national_animals" target="_blank" rel="noreferrer">animals</a> (curated; <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>) · Flags: <a href="https://github.com/lipis/flag-icons" target="_blank" rel="noreferrer">flag-icons (MIT)</a></span></footer>
+    </main>
+  </body>
+</html>
