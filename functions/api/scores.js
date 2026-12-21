@@ -3,6 +3,7 @@ const MAX_NAME_LENGTH = 24;
 const MAX_COUNTRIES = 196;
 const MAX_ELAPSED_SECONDS = 31536000;
 const MAX_REQUEST_SIZE = 4096;
+const PLAY_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function jsonResponse(payload, status = 200) {
   return Response.json(payload, {
@@ -87,6 +88,11 @@ export async function onRequestPost({ request, env }) {
   }
 
   const { name: submittedName, mode, correct, total, incorrect, elapsedSeconds } = submission;
+  const submittedPlayId = submission.playId;
+  if (typeof submittedPlayId !== "string" || !PLAY_ID_PATTERN.test(submittedPlayId)) {
+    return errorResponse("Invalid play identifier.", 400);
+  }
+  const playId = submittedPlayId.toLowerCase();
   if (typeof submittedName !== "string") {
     return errorResponse("Enter a display name.", 400);
   }
@@ -125,14 +131,16 @@ export async function onRequestPost({ request, env }) {
     total,
     incorrect,
     elapsedSeconds,
+    playId,
     createdAt: new Date().toISOString().replace(/\.\d{3}Z$/, "Z")
   };
 
   try {
-    await getDatabase(env)
+    const result = await getDatabase(env)
       .prepare(`
-        INSERT INTO scores (name, mode, correct, total, incorrect, elapsedSeconds, createdAt)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO scores (name, mode, correct, total, incorrect, elapsedSeconds, playId, createdAt)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(playId) DO NOTHING
       `)
       .bind(
         score.name,
@@ -141,9 +149,13 @@ export async function onRequestPost({ request, env }) {
         score.total,
         score.incorrect,
         score.elapsedSeconds,
+        score.playId,
         score.createdAt
       )
       .run();
+    if (result.meta.changes === 0) {
+      return errorResponse("A score has already been submitted for this play.", 409);
+    }
     return jsonResponse({ score }, 201);
   } catch (error) {
     console.error("Could not save the score:", error);

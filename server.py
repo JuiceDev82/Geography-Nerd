@@ -1,6 +1,7 @@
 import argparse
 import json
 import os
+import re
 import tempfile
 import threading
 from datetime import datetime, timezone
@@ -18,6 +19,10 @@ MAX_NAME_LENGTH = 24
 MAX_SCORES_PER_LEADERBOARD = 10
 MAX_COUNTRIES = 196
 MAX_ELAPSED_SECONDS = 31536000
+PLAY_ID_PATTERN = re.compile(
+    r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}",
+    re.IGNORECASE,
+)
 
 
 def read_score_records(score_file):
@@ -159,6 +164,10 @@ def create_handler(score_file=SCORE_FILE):
             total = submission.get("total")
             incorrect = submission.get("incorrect")
             elapsed_seconds = submission.get("elapsedSeconds")
+            play_id = submission.get("playId")
+            if not isinstance(play_id, str) or not PLAY_ID_PATTERN.fullmatch(play_id):
+                return self.send_api_error(400, "Invalid play identifier.")
+            play_id = play_id.lower()
             if not isinstance(name, str):
                 return self.send_api_error(400, "Enter a display name.")
             name = name.strip()
@@ -199,6 +208,7 @@ def create_handler(score_file=SCORE_FILE):
                 "total": total,
                 "incorrect": incorrect,
                 "elapsedSeconds": elapsed_seconds,
+                "playId": play_id,
                 "createdAt": datetime.now(timezone.utc).isoformat(timespec="seconds").replace(
                     "+00:00", "Z"
                 ),
@@ -206,6 +216,10 @@ def create_handler(score_file=SCORE_FILE):
             try:
                 with SCORE_LOCK:
                     records = read_score_records(score_file)
+                    if any(record.get("playId") == play_id for record in records):
+                        return self.send_api_error(
+                            409, "A score has already been submitted for this play."
+                        )
                     records.append(record)
                     write_score_records(score_file, records)
             except (OSError, ValueError, json.JSONDecodeError) as error:

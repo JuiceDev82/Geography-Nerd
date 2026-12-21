@@ -16,6 +16,14 @@
     .replace(/[^a-z0-9]+/g, " ")
     .trim()
     .replace(/\s+/g, " ");
+  function createPlayId() {
+    const bytes = new Uint8Array(16);
+    window.crypto.getRandomValues(bytes);
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    const hex = [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+    return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+  }
   const shuffle = (items) => {
     const shuffled = [...items];
     for (let index = shuffled.length - 1; index > 0; index -= 1) {
@@ -116,6 +124,7 @@
   let question = null;
   let secondsLeft = GAME_SECONDS;
   let elapsedSeconds = 0;
+  let playId = null;
   let roundStartedAt = 0;
   let timerEnabled = true;
   let timerId = null;
@@ -488,10 +497,20 @@
           correct: found.size,
           total: targets.length,
           incorrect: incorrectGuesses,
-          elapsedSeconds
+          elapsedSeconds,
+          playId
         })
       });
       const result = await response.json();
+      if (response.status === 409) {
+        scoreSaved = true;
+        elements.scoreStatus.textContent = result.error || "A score has already been submitted for this play.";
+        await Promise.all([
+          loadLeaderboard(submittedMode, elements.resultLeaderboard),
+          loadLeaderboard(submittedMode, elements.homeLeaderboard)
+        ]);
+        return;
+      }
       if (!response.ok) throw new Error(result.error || "Could not save your score.");
       if (!result || !result.score) throw new Error("The server returned an invalid save response.");
       scoreSaved = true;
@@ -583,6 +602,7 @@
     clearTimeout(advanceTimerId);
     advanceTimerId = null;
     mode = document.querySelector(".mode-option.selected").dataset.mode;
+    playId = createPlayId();
     answerStyle = mode === "countries"
       ? "type"
       : document.querySelector(".style-option.selected").dataset.style;

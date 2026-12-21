@@ -7,13 +7,14 @@ The recommended public setup uses GitHub as the code repository and Cloudflare P
 1. Create a public GitHub repository named `Geography-Nerd`, then push this project to its `main` branch.
 2. In the Cloudflare dashboard, create a **Pages** project using **Workers & Pages > Create application > Pages > Connect to Git**. Select the repository, leave the build command empty, and set the build output directory to `.`. Do not create a Workers application or set a `npx wrangler deploy` deployment command; this repository uses Pages Functions.
 3. Create a D1 database named `geography-nerd-scores`.
-4. From the project folder, apply the schema to that database:
+4. From the project folder, apply both SQL files in order before deploying:
 
    ```powershell
    npx wrangler d1 execute geography-nerd-scores --remote --file=./migrations/0001_create_scores.sql
+   npx wrangler d1 execute geography-nerd-scores --remote --file=./migrations/0002_unique_score_submissions.sql
    ```
 
-   Wrangler will ask you to log in to Cloudflare if needed. Alternatively, run the SQL in `migrations/0001_create_scores.sql` in the D1 dashboard's SQL console.
+   Wrangler will ask you to log in to Cloudflare if needed. Alternatively, run the SQL files in the D1 dashboard's SQL console, in the same order. For an existing installation that already has the first schema, apply only `0002_unique_score_submissions.sql` before deploying this update.
 5. In the Pages project's **Settings > Bindings**, add a D1 database binding with variable name `DB` and select `geography-nerd-scores`. Redeploy the project so the Function can use the binding.
 
 The site URL and API are then served by the same Cloudflare Pages project. Deployments from GitHub update the static game and the API together. The local `scores.json` file is excluded from Git using `.gitignore`; Cloudflare uses the D1 database for hosted scores. Preview deployments need their own D1 binding if you want to test score saving there.
@@ -37,7 +38,7 @@ Keep the server window open while people are playing. Press `Ctrl+C` in that win
 
 When using the local Python server, scores are saved in `scores.json` beside the app. On the Cloudflare deployment, scores are saved in D1 instead. Each game mode has its own top-10 leaderboard, ordered by percentage correct, then correct answers, fewer incorrect guesses, and shorter time. Each record includes the correct and incorrect counts and elapsed time.
 
-The selected mode's top-10 leaderboard appears on the starting screen and results screen. Leaderboard names and scores are visible to anyone who can access the app. The local Python server is intended for a trusted private network; it does not provide accounts or authentication.
+The selected mode's top-10 leaderboard appears on the starting screen and results screen. Each game creates a unique play ID, and the API stores at most one submitted score for that ID. Repeated submissions for the same play are rejected. Leaderboard names and scores are visible to anyone who can access the app. The local Python server is intended for a trusted private network; it does not provide accounts or authentication.
 
 ### Cloudflare deployment troubleshooting
 
