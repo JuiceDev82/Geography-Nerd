@@ -45,6 +45,7 @@
     ["C?te d'Ivoire", "C\u00f4te d'Ivoire"],
     ["T?rkiye", "T\u00fcrkiye"]
   ]);
+  const outlineHighlightOwners = new Map([["Greenland", "Denmark"]]);
   const outlinesByCountry = new Map(Object.entries(window.COUNTRY_ASSETS.outlines).map(([name, path]) => [
     outlineNameFixes.get(name) || name,
     path
@@ -642,7 +643,8 @@
 
     elements.namedMapCount.textContent = `${found.size} / ${targets.length}`;
     elements.worldMap.querySelectorAll(".named-country").forEach((path) => {
-      path.classList.toggle("identified", found.has(path.dataset.country));
+      const owner = outlineHighlightOwners.get(path.dataset.country);
+      path.classList.toggle("identified", found.has(path.dataset.country) || (owner && found.has(owner)));
     });
   }
 
