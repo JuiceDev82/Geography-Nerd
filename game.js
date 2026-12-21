@@ -135,6 +135,7 @@
   let finished = false;
   let scoreSaving = false;
   let scoreSaved = false;
+  let answerAudioContext = null;
   const found = new Set();
   const incorrectlyAnswered = new Set();
 
@@ -160,9 +161,51 @@
     updateNamedMap();
   }
 
+  function playAnswerSound(isCorrect) {
+    const AudioContextConstructor = window.AudioContext;
+    if (!AudioContextConstructor) return;
+    try {
+      if (!answerAudioContext) answerAudioContext = new AudioContextConstructor();
+
+      const context = answerAudioContext;
+      if (context.state === "suspended") {
+        context.resume().catch((error) => console.error("Could not resume answer audio.", error));
+      }
+
+      const oscillator = context.createOscillator();
+      const volume = context.createGain();
+      const now = context.currentTime;
+      const duration = isCorrect ? 0.28 : 0.22;
+
+      oscillator.type = isCorrect ? "sine" : "triangle";
+      oscillator.frequency.setValueAtTime(isCorrect ? 660 : 150, now);
+      if (isCorrect) {
+        oscillator.frequency.setValueAtTime(880, now + 0.1);
+      } else {
+        oscillator.frequency.exponentialRampToValueAtTime(55, now + duration);
+      }
+
+      volume.gain.setValueAtTime(0.0001, now);
+      volume.gain.exponentialRampToValueAtTime(isCorrect ? 0.12 : 0.18, now + 0.01);
+      volume.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      oscillator.connect(volume);
+      volume.connect(context.destination);
+      oscillator.addEventListener("ended", () => {
+        oscillator.disconnect();
+        volume.disconnect();
+      }, { once: true });
+      oscillator.start(now);
+      oscillator.stop(now + duration);
+    } catch (error) {
+      console.error("Could not play answer sound.", error);
+    }
+  }
+
   function recordIncorrectGuess() {
     incorrectGuesses += 1;
     elements.incorrectScore.textContent = incorrectGuesses;
+    playAnswerSound(false);
   }
 
   function formatTime(totalSeconds) {
@@ -364,6 +407,7 @@
 
   function correctAnswer(country) {
     if (finished || found.has(country.name)) return;
+    playAnswerSound(true);
     found.add(country.name);
     const chip = document.createElement("span");
     chip.className = "answer-chip";
