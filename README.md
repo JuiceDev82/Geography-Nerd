@@ -5,7 +5,7 @@
 The recommended public setup uses GitHub as the code repository and Cloudflare Pages to host the game, with a Cloudflare D1 database for the shared leaderboard. The Pages Function in `functions/api/scores.js` replaces the Python scoreboard API on the public site; GitHub Pages cannot run that API.
 
 1. Create a public GitHub repository named `Geography-Nerd`, then push this project to its `main` branch.
-2. In the Cloudflare dashboard, create a **Workers & Pages** project using **Pages > Connect to Git**. Select the repository, leave the build command empty, and set the build output directory to `.`.
+2. In the Cloudflare dashboard, create a **Pages** project using **Workers & Pages > Create application > Pages > Connect to Git**. Select the repository, leave the build command empty, and set the build output directory to `.`. Do not create a Workers application or set a `npx wrangler deploy` deployment command; this repository uses Pages Functions.
 3. Create a D1 database named `geography-nerd-scores`.
 4. From the project folder, apply the schema to that database:
 
@@ -38,3 +38,7 @@ Keep the server window open while people are playing. Press `Ctrl+C` in that win
 When using the local Python server, scores are saved in `scores.json` beside the app. On the Cloudflare deployment, scores are saved in D1 instead. Each game mode has its own top-10 leaderboard, ordered by percentage correct, then correct answers, fewer incorrect guesses, and shorter time. Each record includes the correct and incorrect counts and elapsed time.
 
 Leaderboard names and scores are visible to anyone who can access the app. The local Python server is intended for a trusted private network; it does not provide accounts or authentication.
+
+### Cloudflare deployment troubleshooting
+
+If the build log runs `npx wrangler deploy` and reports that it found both a `functions` directory and static files at the root, the repository is being deployed as a Worker instead of a Pages project. Create a Pages project as described above; Pages automatically deploys the root static files and the `functions/api/scores.js` endpoint together.
