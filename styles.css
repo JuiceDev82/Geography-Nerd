@@ -273,8 +273,6 @@ h1 span { color: var(--green); }
 }
 .primary-button span { margin-left: 10px; font-size: 15px; }
 .primary-button:hover { background: var(--green-dark); transform: translateY(-1px); }
-.setup-footnote { display: block; max-width: 430px; margin: 0 auto 16px; color: #a0a8a2; font-size: 10px; line-height: 1.5; }
-
 .game-panel { padding: 30px clamp(28px, 4vw, 48px) 38px; }
 .game-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 1.5vw, 18px); align-items: center; }
 .stat-label { display: block; margin-bottom: 5px; color: #89928c; font-size: clamp(8px, .75vw, 10px); font-weight: 700; letter-spacing: .8px; line-height: 1.3; }
