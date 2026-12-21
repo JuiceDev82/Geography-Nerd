@@ -40,6 +40,8 @@ When using the local Python server, scores are saved in `scores.json` beside the
 
 The selected mode's top-10 leaderboard appears on the starting screen and results screen. Each game creates a unique play ID, and the API stores at most one submitted score for that ID. Repeated submissions for the same play are rejected. Leaderboard names and scores are visible to anyone who can access the app. The local Python server is intended for a trusted private network; it does not provide accounts or authentication.
 
+To erase all leaderboard entries and recreate the current `scores` table, run `migrations/reset_scores.sql` in the D1 SQL console. This drops the existing `scores` table before recreating it; all scores in that table will be permanently deleted.
+
 ### Cloudflare deployment troubleshooting
 
 If the build log runs `npx wrangler deploy` and reports that it found both a `functions` directory and static files at the root, the repository is being deployed as a Worker instead of a Pages project. Create a Pages project as described above; Pages automatically deploys the root static files and the `functions/api/scores.js` endpoint together.
