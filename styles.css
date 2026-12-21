@@ -412,6 +412,7 @@ h1 span { color: var(--green); }
 .score-status { min-height: 15px; }
 .score-status.error, .leaderboard-status.error { color: #a45645; }
 .leaderboard { max-width: 500px; margin: 0 auto 22px; text-align: left; }
+.setup-leaderboard { margin-top: 25px; padding-top: 18px; border-top: 1px solid #edf0ea; }
 .leaderboard > h4 { margin: 0 0 9px; font: 700 13px "Manrope", sans-serif; }
 .leaderboard-status { margin: 0 0 9px; }
 .leaderboard-list { margin: 0; padding: 0; list-style: none; }

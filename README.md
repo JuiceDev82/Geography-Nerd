@@ -37,7 +37,7 @@ Keep the server window open while people are playing. Press `Ctrl+C` in that win
 
 When using the local Python server, scores are saved in `scores.json` beside the app. On the Cloudflare deployment, scores are saved in D1 instead. Each game mode has its own top-10 leaderboard, ordered by percentage correct, then correct answers, fewer incorrect guesses, and shorter time. Each record includes the correct and incorrect counts and elapsed time.
 
-Leaderboard names and scores are visible to anyone who can access the app. The local Python server is intended for a trusted private network; it does not provide accounts or authentication.
+The selected mode's top-10 leaderboard appears on the starting screen and results screen. Leaderboard names and scores are visible to anyone who can access the app. The local Python server is intended for a trusted private network; it does not provide accounts or authentication.
 
 ### Cloudflare deployment troubleshooting
 

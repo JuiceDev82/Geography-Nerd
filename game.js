@@ -92,9 +92,18 @@
     scoreName: document.querySelector("#score-name"),
     scoreSubmit: document.querySelector("#score-submit"),
     scoreStatus: document.querySelector("#score-status"),
-    leaderboardTitle: document.querySelector("#leaderboard-title"),
-    leaderboardStatus: document.querySelector("#leaderboard-status"),
-    leaderboardList: document.querySelector("#leaderboard-list"),
+    homeLeaderboard: {
+      title: document.querySelector("#home-leaderboard-title"),
+      status: document.querySelector("#home-leaderboard-status"),
+      list: document.querySelector("#home-leaderboard-list"),
+      requestId: 0
+    },
+    resultLeaderboard: {
+      title: document.querySelector("#leaderboard-title"),
+      status: document.querySelector("#leaderboard-status"),
+      list: document.querySelector("#leaderboard-list"),
+      requestId: 0
+    },
     missedCount: document.querySelector("#missed-count"),
     missedTitle: document.querySelector("#missed-title"),
     missed: document.querySelector("#missed-list")
@@ -117,7 +126,6 @@
   let finished = false;
   let scoreSaving = false;
   let scoreSaved = false;
-  let leaderboardRequestId = 0;
   const found = new Set();
   const incorrectlyAnswered = new Set();
 
@@ -403,12 +411,12 @@
     showFeedback(`Not quite — ${remaining} ${remaining === 1 ? "try" : "tries"} left.`, "error");
   }
 
-  async function loadLeaderboard(leaderboardMode = mode) {
-    const requestId = ++leaderboardRequestId;
-    elements.leaderboardTitle.textContent = `${MODE_NAMES[leaderboardMode]} leaderboard`;
-    elements.leaderboardStatus.textContent = "Loading scores...";
-    elements.leaderboardStatus.className = "leaderboard-status";
-    elements.leaderboardList.replaceChildren();
+  async function loadLeaderboard(leaderboardMode = mode, leaderboard = elements.resultLeaderboard) {
+    const requestId = ++leaderboard.requestId;
+    leaderboard.title.textContent = `${MODE_NAMES[leaderboardMode]} leaderboard`;
+    leaderboard.status.textContent = "Loading scores...";
+    leaderboard.status.className = "leaderboard-status";
+    leaderboard.list.replaceChildren();
     try {
       const response = await fetch(`/api/scores?mode=${encodeURIComponent(leaderboardMode)}`, {
         cache: "no-store"
@@ -418,9 +426,9 @@
       if (!result || !Array.isArray(result.scores)) {
         throw new Error("The scoreboard returned an invalid response.");
       }
-      if (requestId !== leaderboardRequestId) return;
+      if (requestId !== leaderboard.requestId) return;
       if (!result.scores.length) {
-        elements.leaderboardStatus.textContent = "No scores yet for this mode. Be the first!";
+        leaderboard.status.textContent = "No scores yet for this mode. Be the first!";
         return;
       }
 
@@ -444,13 +452,13 @@
         resultText.className = "leaderboard-score";
         resultText.textContent = `${score.correct} / ${score.total}`;
         row.append(rank, player, resultText);
-        elements.leaderboardList.append(row);
+        leaderboard.list.append(row);
       });
-      elements.leaderboardStatus.textContent = "";
+      leaderboard.status.textContent = "";
     } catch (error) {
-      if (requestId !== leaderboardRequestId) return;
-      elements.leaderboardStatus.textContent = `Could not load the leaderboard: ${error.message}`;
-      elements.leaderboardStatus.classList.add("error");
+      if (requestId !== leaderboard.requestId) return;
+      leaderboard.status.textContent = `Could not load the leaderboard: ${error.message}`;
+      leaderboard.status.classList.add("error");
     }
   }
 
@@ -488,7 +496,10 @@
       if (!result || !result.score) throw new Error("The server returned an invalid save response.");
       scoreSaved = true;
       elements.scoreStatus.textContent = "Score saved to the shared leaderboard.";
-      await loadLeaderboard(submittedMode);
+      await Promise.all([
+        loadLeaderboard(submittedMode, elements.resultLeaderboard),
+        loadLeaderboard(submittedMode, elements.homeLeaderboard)
+      ]);
     } catch (error) {
       elements.scoreStatus.textContent = `Could not save your score: ${error.message}`;
       elements.scoreStatus.className = "score-status error";
@@ -540,7 +551,7 @@
       chip.textContent = `${country.name}${status}`;
       elements.missed.append(chip);
     });
-    void loadLeaderboard();
+    void loadLeaderboard(mode, elements.resultLeaderboard);
   }
 
   function updateNamedMap() {
@@ -630,6 +641,10 @@
     elements.result.hidden = true;
     elements.reset.hidden = true;
     elements.subtitle.textContent = "Choose a mode to begin";
+    void loadLeaderboard(
+      document.querySelector(".mode-option.selected").dataset.mode,
+      elements.homeLeaderboard
+    );
   }
 
   function selectMode(button) {
@@ -650,6 +665,7 @@
       ? " The 10-minute clock starts when you do."
       : " No timer — play at your own pace.";
     elements.styleHint.textContent = `${modeHint}${timerHint}`;
+    void loadLeaderboard(button.dataset.mode, elements.homeLeaderboard);
   }
 
   function setAnswerStyle(button) {
