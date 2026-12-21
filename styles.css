@@ -393,7 +393,7 @@ h1 span { color: var(--green); }
 .result-kicker { margin: 5px 0 8px; color: var(--green); font-size: 9px; font-weight: 700; letter-spacing: 1.5px; }
 .result-panel > h3 { margin: 0 0 8px; font: 700 23px "Manrope", sans-serif; letter-spacing: -.8px; }
 .result-panel > h3 span { color: var(--green); }
-.result-stats { max-width: 620px; margin: 20px auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.result-stats { max-width: 760px; margin: 20px auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .result-stat { padding: 14px 12px; border: 1px solid #e8ece5; border-radius: 8px; background: #fbfcfa; }
 .result-stat span { display: block; margin-bottom: 4px; color: #89928c; font-size: 10px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; }
 .result-stat strong { color: var(--green); font: 700 26px "Manrope", sans-serif; }
@@ -458,7 +458,7 @@ h1 span { color: var(--green); }
   .choice-button { min-height: 42px; padding: 8px 6px; font-size: 11px; }
   .score-entry { padding: 13px; }
   .score-entry-controls .primary-button { min-width: auto; }
-  .result-stats { gap: 7px; }
+  .result-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
   .result-stat { padding: 10px 6px; }
   .result-stat span { font-size: 8px; letter-spacing: .3px; }
   .result-stat strong { font-size: 20px; }

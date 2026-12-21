@@ -92,6 +92,7 @@
     finalScore: document.querySelector("#final-score"),
     finalCorrect: document.querySelector("#final-correct"),
     finalIncorrect: document.querySelector("#final-incorrect"),
+    finalAccuracy: document.querySelector("#final-accuracy"),
     finalElapsed: document.querySelector("#final-elapsed"),
     resultCopy: document.querySelector("#result-copy"),
     resultKicker: document.querySelector("#result-kicker"),
@@ -585,6 +586,10 @@
     elements.finalScore.textContent = found.size;
     elements.finalCorrect.textContent = found.size;
     elements.finalIncorrect.textContent = incorrectGuesses;
+    const totalGuesses = found.size + incorrectGuesses;
+    elements.finalAccuracy.textContent = totalGuesses
+      ? `${Math.round((found.size / totalGuesses) * 100)}%`
+      : "—";
     elapsedSeconds = Math.floor((Date.now() - roundStartedAt) / 1000);
     elements.finalElapsed.textContent = formatElapsedTime(elapsedSeconds);
     scoreSaving = false;
